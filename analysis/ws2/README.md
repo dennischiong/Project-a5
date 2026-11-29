@@ -1,4 +1,4 @@
-# analysis/ — WS2 numerical analyses
+# analysis/ws2/ — WS2 numerical analyses
 
 Scripts for the Track 1 numerical analyses owned by Workstream 2. Each one is
 written to be pasted into a Colab cell or run with `python`, and each resolves

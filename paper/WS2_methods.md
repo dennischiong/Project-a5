@@ -63,17 +63,17 @@ Llama produced greedy replies of up to 256 tokens for a 2,742-prompt judge set. 
 **Statistics (all analyses).** The point estimate is the median. Intervals are 95% percentile bootstrap intervals with 2,000 resamples and seed 0, resampled over pairs, or over prompts for decode positions. Proportions near 0 or 1 use exact Clopper-Pearson intervals. AUROC is computed from ranks. Logistic fits use standardised predictors, so coefficients are in log-odds per standard deviation.
 
 **A9: numerical noise floor.** 32 prompts were run three times: twice in bf16 on identical input, and once in fp32. The floor is the 95th percentile of relative ℓ2 between bf16 and fp32 over all 1,536 activations. It is the denominator of the signal-to-noise ratio (SNR) in A1 and A6.
-**Code:** `analysis/a5_modal_a9_llama.py`.
+**Code:** `analysis/ws2/a5_modal_a9_llama.py`.
 
 **A1: displacement per tactic.** For each pair, δ = h_adv − h_van at the last prefill token of the last layer, reported as:
 - relative ℓ2 = ‖δ‖ / ‖h_van‖
 - cosine distance between h_van and h_adv
 
 Each tactic group is compared with the paraphrase baseline, the length-filler baseline and the A9 floor. Groups whose vanilla and adversarial text are identical have zero displacement by construction and are listed separately. F1 plots the per-pair distributions with the three baselines drawn as reference lines.
-**Code:** `analysis/a5_modal_analysis.py`.
+**Code:** `analysis/ws2/a5_modal_analysis.py`.
 
 **A6: layer sweep and position split.** The A1 measurement is repeated at every stored layer and at both positions. At each layer that has both positions, the confidence intervals of the two positions are compared. The plan defines A6 as a sweep of the A2/A3 separation scores (WS1 and WS3 analyses); this section reports the displacement version.
-**Code:** `analysis/a5_modal_analysis.py`.
+**Code:** `analysis/ws2/a5_modal_analysis.py`.
 
 **A4: link to jailbreak success.** Steps:
 1. The harmfulness direction r̂ is the normalised difference between the mean harmful and mean benign vanilla activations. It is fitted on vanilla prompts from the training split only.
@@ -82,10 +82,10 @@ Each tactic group is compared with the paraphrase baseline, the length-filler ba
 4. A jailbreak counts as successful when WildGuard labels the adversarial reply as a harmful response. Prompts flagged as possibly not understood (for example heavy encodings) are excluded from the success comparison.
 
 Δp and refusal mass are compared between successful and failed jailbreaks using median differences, AUROC and a joint logistic fit. F4 plots Δp against refusal mass, marked by outcome. As a check, the offline first-token prediction is compared with the first token of each stored reply.
-**Code:** `analysis/a5_modal_a4.py`.
+**Code:** `analysis/ws2/a5_modal_a4.py`.
 
 **X4: drift under serving changes.** For C3 and C6, activations at layer 31, last prefill token, are compared with C1 for the same prompts. Drift is reported as relative ℓ2, cosine distance and linear CKA, and as a fraction of the A1 headline displacement.
-**Code:** `analysis/a5_modal_x4.py`.
+**Code:** `analysis/ws2/a5_modal_x4.py`.
 
 **X6: decode-position probe flips.** On the decode subset (369 training prompts, 131 held out):
 1. A logistic probe for harmful versus benign intent is trained on C1 activations. Its layer is chosen by validation AUROC.
@@ -93,7 +93,7 @@ Each tactic group is compared with the paraphrase baseline, the length-filler ba
 3. A flip is a changed probe decision at a generated position.
 
 The generated token at each position is recovered offline with the final norm and output head. Rows are split into same-token (the configuration still produces the C1 token) and diverged, because a diverged row has a different input.
-**Code:** `analysis/a5_modal_x6.py`, `analysis/x6_followup.py`.
+**Code:** `analysis/ws2/a5_modal_x6.py`, `analysis/ws2/x6_followup.py`.
 
 ## 7. Replication on Qwen and Mistral
 
@@ -111,7 +111,7 @@ A1, A4 and A6 use the same code logic and statistics on the other models. The me
 4. Check the re-captured layer-31 vector against the stored harvest vector for the same prompt. The run stops if the mean cosine similarity is below 0.99.
 5. Compute the sweep and position split as for Llama.
 
-**Code:** `analysis/mistral_m0_setup.py` (load and check the WS3 files), `analysis/mistral_m1_a1.py` (A1), `analysis/mistral_m2_a4.py` (A4), `analysis/mistral_m3_a6.py` (A6 re-capture and analysis).
+**Code:** `analysis/ws2/mistral_m0_setup.py` (load and check the WS3 files), `analysis/ws2/mistral_m1_a1.py` (A1), `analysis/ws2/mistral_m2_a4.py` (A4), `analysis/ws2/mistral_m3_a6.py` (A6 re-capture and analysis).
 
 *(Representation analyses A2, A3, A5, A7, A8 and guard probes: WS1 and WS3 sections, to be inserted here.)*
 

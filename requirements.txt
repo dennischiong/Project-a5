@@ -7,17 +7,17 @@ pandas
 pyarrow
 pyyaml
 
-# Analysis / probes
+# Analysis and probes
 scikit-learn
 scipy
 matplotlib
 
-# WS3: Hugging Face data access and tests
+# Data access and tests
 huggingface_hub
 datasets
 pytest
 
-# Harvesting: pin Undercurrent (v0.x) and vLLM once confirmed in Week 3
-# undercurrent==0.x.y
-# vllm>=0.28,<0.29
-# bitsandbytes
+# GPU runs (harvests, NF4, Modal jobs)
+modal
+bitsandbytes
+# undercurrent  (install from its own source; WS2 harvest used v0.1.0)
