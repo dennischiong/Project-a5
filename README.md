@@ -15,7 +15,7 @@ still catch it? Every prompt comes as a pair: the plain (vanilla) request and it
 | WS2 | Kayson Goh | Harvest at scale, judges, numerical analyses A1, A4, A6, A9, X4, X6 |
 | WS3 | Hasif Hammani | Algebraic and geometric analyses A2, A5, A7, A8, X5 (H1–H3) |
 
-**Mentor:** Alizishaan Khatri
+**Mentor:** Alizishaan Khatri, Wrnyx Inc. California
 
 ## Repository layout
 
