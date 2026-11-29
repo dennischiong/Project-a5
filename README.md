@@ -1,53 +1,65 @@
 # Project A-5: Adversarial prompts, LLM internals and activation guard probes
 
-MYSSP Project A-5 (Program Weeks 3–8, 5 Oct – 15 Nov 2026).
+*Twins apart: how adversarial rewrites move LLM internal states, and what that means for activation guard probes.*
 
-Working paper title: *Twins apart: how adversarial rewrites move LLM internal states,
-and what that means for activation guard probes.*
+MYSSP Project A-5, 5 Oct – 28 Nov 2026. The project is finished; this repository is the final record of its code,
+small result tables and figures.
 
-- **Track 1** – algebraic, numerical and geometric drift of adversarial rewrites (A1–A9)
-- **Track 2** – activation guard probes for jailbreak detection (G1–G4)
-- **Track 3** – probe transfer across serving configs: backend, batch, precision, quantization (X1–X6)
+**The question.** When someone rewrites a harmful request to trick a chatbot (a jailbreak), how does the model's
+internal state change, and can a small classifier that reads those internal states (an activation guard probe)
+still catch it? Every prompt comes as a pair: the plain (vanilla) request and its adversarial rewrite.
 
-**Mentor:** Alizishaan Khatri · **Researchers:** Dennis Chiong (WS1), Kayson Goh (WS2), Hasif Hammani (WS3)
+| Workstream | Owner | What it covers |
+|---|---|---|
+| WS1 | Dennis Chiong | Pairs table, Llama-3.1-8B harvest, guard probes and baselines (G1–G4, H4, H5, H7) |
+| WS2 | Kayson Goh | Harvest at scale, judges, numerical analyses A1, A4, A6, A9, X4, X6 |
+| WS3 | Hasif Hammani | Algebraic and geometric analyses A2, A5, A7, A8, X5 (H1–H3) |
 
-## Layout
+**Mentor:** Alizishaan Khatri
+
+## Repository layout
 
 ```
-data/              # pairs tables (parquet) with split columns; raw downloads git-ignored (data/raw/)
-harvest/
-  specs/           # one Undercurrent YAML spec per model
-  configs/         # Track 3 serving configs (backend, dtype, quantization)
-  collector.py     # vendored ActivationCollectorProbe (Apache-2.0 header kept)
-  run.py           # render template -> ProbedModel.generate -> shards; resumable
-  drive_archive.py # pixz archive / restore on Google Drive
-  judge.py         # WildGuard / Llama Guard 3 labelling
-colab/             # thin launch notebooks, one per researcher's runs
-analysis/          # A1-A9 and X4-X6 notebooks; shared utils
-probes/            # G1-G4 and X1-X3; baselines
-demo/              # inline Undercurrent guard-probe demo
-release/           # HF Hub conversion and dataset card
-tests/             # tests on synthetic data (no model, no GPU, no real prompts)
-figures/  paper/
+README.md            this file
+prereg.md            pre-registered hypotheses H1–H7 and decision rules (locked 17 Oct 2026)
+prereg_lock.json     sha256 of the locked pre-registration
+seeds.py             fixed random seeds used by every script
+requirements.txt
+
+data/                pairs_table.py builds the pairs table (the table itself is not in git)
+harvest/             collecting activations: Undercurrent collector, Modal jobs, judges, specs/
+analysis/            WS3 analyses and shared code (lib, geometry, figures, plotstyle, holm)
+  ws2/               WS2 numerical analyses (A1, A4, A6, A9, X4, X6, Mistral replication), own README
+probes/              WS1 guard probes and baselines
+notebooks/           Colab notebooks, outputs cleared (WS1_*, WS2_* prefixes show the owner)
+results/             small result tables by model: qwen25-7b/, mistral-7b/, qa/
+figures/             final figures and the script that draws the headline figure
+paper/               WS2 methods and numerical results write-up
+docs/                progress reports
+tests/               tests on synthetic data (no model, no GPU, no real prompts)
+archive/             early drafts kept for the record; not needed to reproduce anything
 ```
 
 ## Setup
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+python -m pytest tests -q        # CPU only, about a minute
 ```
 
-## Conventions
+GPU work (harvests, NF4 runs) ran on Modal or Colab; see the WS2 README in `analysis/ws2/` and the WS3 section below.
 
-- Every PR is reviewed by one other researcher (reviewers rotate weekly).
-- Seeds are fixed; every figure regenerates from one script.
+## Rules the project kept
+
+- No raw harmful prompt or reply text in git or in Drive archives: ids, counts and numbers only.
+- Activations never go in git; they live as `.tpxz` archives in the `a5-activations` Drive folder.
+- Seeds are fixed, and every figure regenerates from one script.
 - Every result states its serving config (backend, concurrency, dtype, quantization, GPU, Undercurrent version).
-- **No raw harmful prompt/reply text in git or Drive archives** – activations and ids only.
-- Activations never go in git: they live as `.tpxz` archives in the `a5-activations` Drive folder.
+- Every PR was reviewed by one other researcher.
 
-## WS3: algebraic and geometric analyses (Hasif)
+## WS3 in detail: algebraic and geometric analyses
 
 A2 (harmfulness direction r̂ and Δp, figure F2), A5 (tactic geometry), A7 (style vs content, H3), A8 (low-rank
 structure) and X5 (direction stability under 4-bit weights), on the hidden state at `prompt[-1]` of the last decoder
